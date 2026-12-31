@@ -2,3 +2,8 @@
 Package: erlang*
 Pin: release o=Bintray
 Pin-Priority: 1000
+# 2026-12-31 Joy Ziteng https://github.com/joyziteng
+# "Fix the rotted apt sources of the Debian 10 (Buster) server": https://github.com/vegandthecity/server/issues/23
+# The Bintray `rabbitmq-erlang` source line is commented out in `etc/apt/sources.list` (Bintray is shut down),
+# so this pin is inert now. It is kept for the day when the erlang source returns
+# (e.g. after a Debian upgrade to Bullseye or newer, where `deb1.rabbitmq.com` serves the packages).

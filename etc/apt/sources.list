@@ -1,16 +1,39 @@
 # 2020-03-26 Dmitry Fedyuk https://github.com/dmitrii-fediuk
-deb http://ftp.debian.org/debian stable main contrib non-free
-deb-src http://ftp.debian.org/debian stable main contrib non-free
-deb http://ftp.debian.org/debian/ buster-updates main contrib non-free
-deb-src http://ftp.debian.org/debian/ buster-updates main contrib non-free
-deb http://security.debian.org/ buster/updates main contrib non-free
-deb-src http://security.debian.org/ buster/updates main contrib non-free
+# 2026-12-31 Joy Ziteng https://github.com/joyziteng
+# "Fix the rotted apt sources of the Debian 10 (Buster) server": https://github.com/vegandthecity/server/issues/23
+#
+# 1) Debian 10 reached the end of its life, so `ftp.debian.org/debian stable` now means
+# Debian 13 (Trixie), and the `buster*` suites moved from `ftp.debian.org` / `security.debian.org`
+# to `archive.debian.org`. All five archive suites answer `200` without a `Valid-Until` header
+# (verified 2026-12-31), so `apt update` works against them as is.
+# 2) The same drift was reported by the author in 2023:
+# «Repository 'http://ftp.debian.org/debian stable InRelease' changed its 'Codename' value from 'buster' to 'bookworm'»:
+# https://df.tips/t/1842
+# 3) `packages.sury.org/php buster` now answers `404`: DEB.SURY.ORG follows the life cycle of the
+# distributions themselves and dropped Buster from the main repository.
+# The Bullseye builds of `php5.6-fpm` / `php7.2-fpm` require `libc6 (>= 2.29)` whereas Buster provides `2.28`,
+# so pointing the line at Bullseye would not install either.
+# The PHP packages are already installed on the server, so the line is commented out
+# instead of being replaced by a source that cannot serve them:
+# https://deb.sury.org/ ("Supported Releases")
+# 4) `dl.bintray.com/rabbitmq-erlang` now answers `404` because Bintray has been shut down,
+# and the replacement `deb1.rabbitmq.com` / `deb2.rabbitmq.com` mirrors cover Bullseye and newer only:
+# https://github.com/rabbitmq/erlang-debian-package ("Apt Repository Setup")
+# Debian 10 provides `erlang-nox` 21.2 and `rabbitmq-server` 3.7.8 in its own `main` component,
+# which is what Magento 2.3.4 needs, so the line and the Bintray apt pin
+# (`etc/apt/preferences.d/erlang`) are commented out together.
+deb http://archive.debian.org/debian buster main contrib non-free
+deb-src http://archive.debian.org/debian buster main contrib non-free
+deb http://archive.debian.org/debian/ buster-updates main contrib non-free
+deb-src http://archive.debian.org/debian/ buster-updates main contrib non-free
+deb http://archive.debian.org/debian-security/ buster/updates main contrib non-free
+deb-src http://archive.debian.org/debian-security/ buster/updates main contrib non-free
 
 # 2017-12-28
 # 1) "The proposed-updates mechanism": https://www.debian.org/releases/proposed-updates.html
 # 2) "How to fix «Failed to fetch ftp://ftp.debian.org/debian/dists/jessie-proposed-updates/InRelease»?":
 # https://df.tips/t/274
-deb http://ftp.us.debian.org/debian buster-proposed-updates main contrib non-free
+deb http://archive.debian.org/debian buster-proposed-updates main contrib non-free
 
 # For Docker
 # 2017-04-29
@@ -18,17 +41,19 @@ deb http://ftp.us.debian.org/debian buster-proposed-updates main contrib non-fre
 # I use Certbot to install and automatically update my Let's Encrypt certificates.
 # https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-debian-8#step-1-install-certbot-the-let-39-s-encrypt-client
 # 2020-04-10 "Upgrade `python-paramiko` from 2.4.2 to ≥ 2.5": https://github.com/vegandthecity/server/issues/11
-deb http://ftp.debian.org/debian buster-backports main
+deb http://archive.debian.org/debian buster-backports main
 
 # 2017-04-29 For PHP 7.1: https://mage2.pro/t/2428
 # 2018-01-19 "How to fix «GPG error» for «packages.sury.org»?": https://df.tips/t/334
 # 2018-02-21 You should install `apt-transport-https` first:
 # 		aptitude install apt-transport-https
 # https://askubuntu.com/a/517693
-deb https://packages.sury.org/php/ buster main
+# 2026-12-31 Commented out: `packages.sury.org/php buster` answers `404` (see note 3 above).
+#deb https://packages.sury.org/php/ buster main
 
 # 2020-04-07 https://github.com/rabbitmq/erlang-debian-package/tree/53ea1f78#source-list-file
-deb https://dl.bintray.com/rabbitmq-erlang/debian buster erlang
+# 2026-12-31 Commented out: Bintray is shut down and the replacement mirrors skip Buster (see note 4 above).
+#deb https://dl.bintray.com/rabbitmq-erlang/debian buster erlang
 
 # 2020-04-08 Dmitry Fedyuk https://github.com/dmitrii-fediuk
 # "How did I install Elasticsearch 6.8 for Magento 2.3 to Debian 10?": https://df.tips/t/1008
